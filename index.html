@@ -22,7 +22,7 @@ header h1{margin:0;font-size:19px;flex:1}
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-width:44px;height:40px;font-size:15px;padding:0 12px}
 main{padding:12px;max-width:640px;margin:0 auto}
 nav.tabs{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--l);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav.tabs button{flex:1;border:0;background:none;padding:12px 4px;font-size:14px;color:var(--m);min-height:56px}
+nav.tabs button{flex:1;border:0;background:none;padding:12px 2px;font-size:13px;color:var(--m);min-height:56px}
 nav.tabs button.on{color:var(--g);font-weight:700;box-shadow:inset 0 3px 0 var(--g)}
 .fab{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom));inset-inline-start:16px;z-index:7;background:var(--g);color:#fff;border:0;border-radius:28px;height:52px;padding:0 20px;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--l);border-radius:10px;background:#fff;color:var(--t)}
@@ -54,6 +54,19 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 #viewer .st{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}
 #viewer img{max-width:100%;max-height:100%;object-fit:contain}
 .toast{position:fixed;bottom:calc(130px + env(safe-area-inset-bottom));inset-inline:16px;background:#17262b;color:#fff;padding:12px;border-radius:12px;text-align:center;z-index:60;display:none}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sum div{background:#e6f2f0;border-radius:12px;padding:10px;text-align:center}.sum b{display:block;font-size:18px;margin-top:4px}
+.sum .full{grid-column:1/-1}.sum .rem{background:#fff1dc}.sum .rem b{color:var(--o)}.sum small{color:var(--m);font-size:13px}
+.pay{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--l);padding:8px 0;gap:8px}
+.pay:first-of-type{border-top:0}.pay button{border:0;background:#fdeaea;color:var(--r);border-radius:8px;min-height:36px;padding:0 10px;font:inherit}
+.endo{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.endo th{font-size:12px;color:var(--m);font-weight:600;text-align:center;padding:4px 2px;border-bottom:2px solid var(--l)}
+.endo td{padding:8px 2px;text-align:center;border-top:1px solid var(--l);vertical-align:middle}
+.endo tr.r{cursor:pointer}.endo tr.r:active{background:#eef5f4}
+.endo .tn{font-size:20px;font-weight:800;color:var(--gd);direction:ltr}.endo .wl{font-size:18px;font-weight:800;direction:ltr}
+.endo .sub td{border-top:0;padding:0 4px 8px;text-align:start;color:var(--m);font-size:13px;line-height:1.6}
+.endo .num{color:var(--m);font-size:13px}.endo .ltr{direction:ltr;unicode-bidi:embed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 h2{font-size:17px;margin:16px 0 4px}
 ol{padding-inline-start:20px;line-height:1.9}
 </style>
@@ -65,6 +78,7 @@ ol{padding-inline-start:20px;line-height:1.9}
 <nav class="tabs" id="tabs">
 <button data-v="list" class="on">الحالات</button>
 <button data-v="fu">المتابعات</button>
+<button data-v="money">الحسابات</button>
 <button data-v="data">نسخة احتياطية</button>
 <button data-v="help">كيف أستخدمه</button>
 </nav>
@@ -79,6 +93,10 @@ const pad=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtD=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const AR='٠١٢٣٤٥٦٧٨٩';
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[٫,]/g,'.'));return isFinite(n)?n:0};
+const money=n=>(Math.round(n*100)/100).toLocaleString('en-US')+' ج';
+const paidOf=c=>(c.payments||[]).reduce((t,p)=>t+num(p.a),0);
+const balOf=c=>num(c.total)-paidOf(c);
 const norm=s=>String(s||'').toLowerCase().replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -105,14 +123,14 @@ let view='list',cur=null,q='',draft=null,dirty=false;
 const app=$('#app');
 function setHeader(t,back,hb){$('#title').textContent=t;$('#back').hidden=!back;const b=$('#hb');b.hidden=!hb;if(hb){b.textContent=hb.t;b.onclick=hb.f}}
 function setTabs(v){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=(view==='list')?'':'none'}
-async function go(v,id){if(dirty&&(view==='form')&&!confirm('فيه تعديلات ما اتحفظتش. تخرج بدون حفظ؟'))return;dirty=false;freeUrls();view=v;cur=id||null;await render()}
+async function go(v,id){if(v!=='detail'||id!==cur)endoEd=null;if(dirty&&(view==='form')&&!confirm('فيه تعديلات ما اتحفظتش. تخرج بدون حفظ؟'))return;dirty=false;freeUrls();view=v;cur=id||null;await render()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#fab').onclick=()=>go('form',null);
 $('#back').onclick=()=>go(view==='form'&&cur?'detail':'list',view==='form'?cur:null);
 async function render(){
- const tab=['list','fu','data','help'].includes(view)?view:(view==='detail'||view==='form'?'list':view);
+ const tab=['list','fu','money','data','help'].includes(view)?view:(view==='detail'||view==='form'?'list':view);
  setTabs(tab);window.scrollTo(0,0);
- try{ if(view==='list')await rList();else if(view==='fu')await rFu();else if(view==='detail')await rDetail();else if(view==='form')await rForm();else if(view==='data')rData();else rHelp(); }
+ try{ if(view==='list')await rList();else if(view==='fu')await rFu();else if(view==='detail')await rDetail();else if(view==='form')await rForm();else if(view==='money')await rMoney();else if(view==='data')rData();else rHelp(); }
  catch(e){app.innerHTML='<div class="warn">حصلت مشكلة في قراءة البيانات: '+esc(e&&e.message||e)+'</div>'}
 }
 /* ---------- list ---------- */
@@ -141,6 +159,70 @@ async function rFu(){
  bindRows();
 }
 /* ---------- detail ---------- */
+function billHTML(c){
+ const pays=(c.payments||[]).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);const paid=paidOf(c),bal=balOf(c);
+ return '<div class="card"><b>الحساب</b><div class="sum"><div><small>الإجمالي</small><b>'+money(num(c.total))+'</b></div><div><small>المدفوع</small><b>'+money(paid)+'</b></div><div class="full '+(bal>0?'rem':'')+'"><small>'+(bal<0?'زيادة عن الإجمالي':'المتبقي')+'</small><b>'+money(Math.abs(bal))+'</b></div></div>'
+ +'<label>إجمالي سعر العلاج (جنيه)</label><div class="two" style="grid-template-columns:1fr auto"><input id="tot" inputmode="decimal" value="'+esc(c.total||'')+'" placeholder="0"><button class="btn s" id="stot">حفظ</button></div>'
+ +'<h2>الدفعات ('+pays.length+')</h2>'+(pays.length?pays.map(p=>'<div class="pay"><div><b>'+money(num(p.a))+'</b><div class="k" style="margin:0">'+fmtD(p.d)+'</div></div><button data-pd="'+p.id+'">حذف</button></div>').join(''):'<div class="k">مفيش دفعات لسه</div>')
+ +'<div class="two"><div><label>المبلغ المدفوع</label><input id="pa" inputmode="decimal" placeholder="0"></div><div><label>التاريخ</label><input id="pdt" type="date" value="'+todayStr()+'" dir="ltr" style="text-align:right"></div></div><div class="btns"><button class="btn" id="addpay">+ تسجيل دفعة</button></div></div>';
+}
+let endoEd=null;
+const fdiOK=t=>/^(1[1-8]|2[1-8]|3[1-8]|4[1-8]|5[1-5]|6[1-5]|7[1-5]|8[1-5])$/.test(t);
+function endoSorted(c){return (c.endo||[]).slice().sort((a,b)=>(num(a.tooth)-num(b.tooth))||(a.d<b.d?-1:a.d>b.d?1:0)||((a.at||0)-(b.at||0)))}
+function endoHTML(c){
+ const rows=endoSorted(c);
+ let h='<div class="card"><b>جدول علاج العصب ('+rows.length+')</b>';
+ if(rows.length){h+='<table class="endo"><thead><tr><th>#</th><th>السن</th><th>القناة</th><th>الطول (مم)</th><th>MAF</th><th>التاريخ</th></tr></thead><tbody>'
+  +rows.map((r,i)=>'<tr class="r" data-e="'+r.id+'"><td class="num">'+(i+1)+'</td><td class="tn">'+esc(r.tooth)+'</td><td>'+esc(r.canal)+'</td><td class="wl">'+(r.wl?esc(r.wl):'—')+'</td><td class="ltr">'+esc(r.maf)+'</td><td style="font-size:12px;color:var(--m)">'+fmtD(r.d)+'</td></tr>'
+  +((r.files||r.notes)?'<tr class="sub" data-e="'+r.id+'"><td></td><td colspan="5">'+(r.files?'المبارد بالترتيب: '+r.files.split(/[,،\s]+/).filter(Boolean).map(x=>'<bdi dir="ltr"><b>'+esc(x)+'</b></bdi>').join(' ‹ '):'')+(r.files&&r.notes?' · ':'')+esc(r.notes)+'</td></tr>':'')).join('')+'</tbody></table><div class="k">اضغط على أي صف للتعديل أو الحذف</div>';}
+ else h+='<div class="k">مفيش قنوات متسجلة لسه</div>';
+ if(endoEd){const r=endoEd==='new'?{d:todayStr()}:((c.endo||[]).find(x=>x.id===endoEd)||{d:todayStr()});
+  const I=(k,l,ex)=>'<div><label>'+l+'</label><input data-ek="'+k+'" value="'+esc(r[k])+'" '+(ex||'')+'></div>';
+  h+='<div style="border-top:2px solid var(--g);margin-top:12px;padding-top:4px"><b>'+(endoEd==='new'?'قناة جديدة':'تعديل القناة')+'</b>'
+  +'<div class="two">'+I('tooth','رقم السن (FDI)','inputmode="numeric" placeholder="46" dir="ltr" style="text-align:right" maxlength="2"')+I('canal','القناة','list="cn" placeholder="MB / DB / P / L" dir="ltr" style="text-align:right"')+'</div>'
+  +'<datalist id="cn"><option>MB</option><option>MB2</option><option>DB</option><option>P</option><option>L</option><option>B</option><option>M</option><option>D</option><option>1</option><option>2</option><option>3</option></datalist>'
+  +'<div class="two">'+I('wl','الطول المضبوط WL (مم)','inputmode="decimal" placeholder="21.5" dir="ltr" style="text-align:right"')+I('maf','المبرد الرئيسي MAF','placeholder="35" dir="ltr" style="text-align:right"')+'</div>'
+  +'<label>المبارد المستخدمة بالترتيب</label><input data-ek="files" value="'+esc(r.files)+'" placeholder="15, 20, 25, 30, 35, 40" dir="ltr" style="text-align:right">'
+  +'<label>تاريخ الزيارة</label><input data-ek="d" type="date" value="'+esc(r.d||todayStr())+'" dir="ltr" style="text-align:right">'
+  +'<label>ملاحظات</label><textarea data-ek="notes" style="min-height:60px">'+esc(r.notes)+'</textarea>'
+  +'<div class="btns"><button class="btn" id="esave">حفظ</button>'+(endoEd!=='new'?'<button class="btn d" id="edel">حذف</button>':'')+'<button class="btn s" id="ecancel">إلغاء</button></div></div>';}
+ else h+='<div class="btns"><button class="btn" id="eadd">+ إضافة قناة</button></div>';
+ return h+'</div>';
+}
+function bindEndo(c){
+ const redo=async()=>{await render()};
+ const add=$('#eadd');if(add)add.onclick=()=>{endoEd='new';redo()};
+ app.querySelectorAll('[data-e]').forEach(t=>t.onclick=()=>{endoEd=t.dataset.e;redo()});
+ const cn=$('#ecancel');if(cn)cn.onclick=()=>{endoEd=null;redo()};
+ const sv=$('#esave');if(sv)sv.onclick=async()=>{
+  const g=k=>{const e=app.querySelector('[data-ek='+k+']');return e?e.value.trim():''};
+  const tooth=g('tooth').replace(/[٠-٩]/g,d=>AR.indexOf(d));
+  if(!fdiOK(tooth))return toast('رقم السن لازم يكون FDI صحيح (مثلاً 46 أو 11)');
+  if(!g('canal'))return toast('اكتب اسم أو رقم القناة');
+  const wl=g('wl')?String(num(g('wl'))):'';
+  const row={tooth,canal:g('canal'),wl,files:g('files'),maf:g('maf'),d:g('d')||todayStr(),notes:g('notes')};
+  c.endo=c.endo||[];
+  if(endoEd==='new')c.endo.push(Object.assign({id:uid(),at:Date.now()},row));
+  else{const x=c.endo.find(z=>z.id===endoEd);if(x)Object.assign(x,row)}
+  c.updated=Date.now();await put('cases',c);endoEd=null;toast('اتحفظت القناة');await redo()};
+ const dl=$('#edel');if(dl)dl.onclick=async()=>{if(!confirm('تحذف القناة دي؟'))return;c.endo=(c.endo||[]).filter(z=>z.id!==endoEd);c.updated=Date.now();await put('cases',c);endoEd=null;await redo()};
+}
+function bindBill(c){
+ $('#stot').onclick=async()=>{c.total=String(num($('#tot').value)||'');c.updated=Date.now();await put('cases',c);toast('اتحفظ الإجمالي');await render()};
+ $('#addpay').onclick=async()=>{const a=num($('#pa').value);if(a<=0)return toast('اكتب مبلغ صحيح');const d=$('#pdt').value||todayStr();c.payments=c.payments||[];c.payments.push({id:uid(),d,a});c.updated=Date.now();await put('cases',c);toast('اتسجلت الدفعة');await render()};
+ app.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{if(!confirm('تحذف الدفعة دي؟'))return;c.payments=c.payments.filter(p=>p.id!==b.dataset.pd);c.updated=Date.now();await put('cases',c);await render()});
+}
+async function rMoney(){
+ setHeader('الحسابات');
+ const cs=await getAll('cases');const ym=todayStr().slice(0,7);
+ let col=0,out=0,mon=0;const owing=[];
+ cs.forEach(c=>{col+=paidOf(c);(c.payments||[]).forEach(p=>{if((p.d||'').slice(0,7)===ym)mon+=num(p.a)});const b=balOf(c);if(b>0){out+=b;owing.push({c,b})}});
+ owing.sort((a,b)=>b.b-a.b);
+ app.innerHTML='<div class="sum"><div><small>إجمالي المحصّل</small><b>'+money(col)+'</b></div><div class="rem"><small>إجمالي المتبقي</small><b>'+money(out)+'</b></div><div class="full"><small>محصّل الشهر ده</small><b>'+money(mon)+'</b></div></div>'
+ +'<h2>عليهم مبالغ متبقية ('+owing.length+')</h2>'
+ +(owing.length?owing.map(o=>'<button class="row" data-id="'+o.c.id+'"><div class="th">'+esc((o.c.name||'?').trim().charAt(0))+'</div><div class="b"><div class="n">'+esc(o.c.name)+'</div><div class="s">مدفوع '+money(paidOf(o.c))+' من '+money(num(o.c.total))+'</div></div><span class="tag td">'+money(o.b)+'</span></button>').join(''):'<div class="empty">مفيش مبالغ متبقية.<br>الحسابات بتظهر لما تحط إجمالي سعر العلاج في الحالة.</div>');
+ bindRows();
+}
 async function rDetail(){
  const c=await getOne('cases',cur);if(!c){return go('list')}
  setHeader(c.name,true,{t:'تعديل',f:()=>go('form',c.id)});
@@ -150,11 +232,13 @@ async function rDetail(){
  app.innerHTML='<div class="card"><div>'+fuTag(c.next)+(c.next?'':'<span class="tag">لا توجد متابعة</span>')+'</div>'
  +(c.phone?'<div class="k">التليفون</div><div class="v"><a href="tel:'+esc(c.phone)+'" style="color:var(--g)">'+esc(c.phone)+'</a></div>':'')
  +f('السن',c.age)+f('أول زيارة',c.first?fmtD(c.first):'')+f('الشكوى',c.complaint)+f('التشخيص',c.diag)+f('خطة العلاج',c.plan)+'</div>'
+ +billHTML(c)+endoHTML(c)
  +'<div class="card"><b>الصور والأشعة ('+ps.length+')</b><div class="ph" id="ph" style="margin-top:8px">'+ps.map(p=>'<img data-p="'+p.id+'" alt="صورة" src="'+url(p.thumb)+'">').join('')+'</div>'
  +'<div class="btns"><label class="btn s" style="margin:0;text-align:center;color:var(--t)">+ إضافة صور<input id="addp" type="file" accept="image/*" multiple hidden></label></div></div>'
  +'<div class="card"><b>ملاحظات المتابعة</b>'+(notes.length?notes.map(n=>'<div class="note"><div class="k" style="margin:0">'+fmtD(n.d)+'</div><div class="v">'+esc(n.t)+'</div></div>').join(''):'<div class="k">مفيش ملاحظات لسه</div>')
  +'<label>ملاحظة جديدة</label><textarea id="nn" placeholder="اكتب اللي حصل في الزيارة"></textarea><div class="btns"><button class="btn" id="addn">حفظ الملاحظة</button></div></div>'
  +'<div class="btns"><button class="btn d" id="delc">حذف الحالة</button></div>';
+ bindBill(c);bindEndo(c);
  $('#addp').onchange=async e=>{await addPhotos(c.id,[...e.target.files]);await render()};
  app.querySelectorAll('#ph img').forEach(i=>i.onclick=()=>openViewer(i.dataset.p,ps));
  $('#addn').onclick=async()=>{const t=$('#nn').value.trim();if(!t)return toast('اكتب الملاحظة الأول');c.notes=c.notes||[];c.notes.push({d:todayStr(),t});c.updated=Date.now();await put('cases',c);toast('اتحفظت');await render()};
@@ -177,14 +261,14 @@ async function rForm(){
  setHeader(c?'تعديل الحالة':'حالة جديدة',true);
  const I=(k,l,t,ex)=>'<label>'+l+'</label><input data-k="'+k+'" type="'+(t||'text')+'" value="'+esc(draft[k])+'" '+(ex||'')+'>';
  const T=(k,l)=>'<label>'+l+'</label><textarea data-k="'+k+'">'+esc(draft[k])+'</textarea>';
- app.innerHTML='<div class="card">'+I('name','الاسم *','text','autocomplete="off"')+I('phone','التليفون','tel','inputmode="tel" dir="ltr" style="text-align:right"')+I('age','السن','text','inputmode="numeric"')+I('first','تاريخ أول زيارة','date','dir="ltr" style="text-align:right"')+T('complaint','الشكوى')+T('diag','التشخيص')+T('plan','خطة العلاج')+I('next','تاريخ المتابعة الجاية','date','dir="ltr" style="text-align:right"')
+ app.innerHTML='<div class="card">'+I('name','الاسم *','text','autocomplete="off"')+I('phone','التليفون','tel','inputmode="tel" dir="ltr" style="text-align:right"')+I('age','السن','text','inputmode="numeric"')+I('first','تاريخ أول زيارة','date','dir="ltr" style="text-align:right"')+T('complaint','الشكوى')+T('diag','التشخيص')+T('plan','خطة العلاج')+I('total','إجمالي سعر العلاج (جنيه)','text','inputmode="decimal"')+I('next','تاريخ المتابعة الجاية','date','dir="ltr" style="text-align:right"')
  +(c?'':'<label>ملاحظة أولى (اختياري)</label><textarea id="n0"></textarea><label>صور وأشعة (اختياري)</label><input id="p0" type="file" accept="image/*" multiple>')
  +'</div><div class="btns"><button class="btn" id="save">حفظ</button><button class="btn s" id="cancel">إلغاء</button></div>';
  app.querySelectorAll('[data-k]').forEach(e=>{e.oninput=()=>{draft[e.dataset.k]=e.value;dirty=true}});
  $('#cancel').onclick=()=>{dirty=false;go(cur?'detail':'list',cur)};
  $('#save').onclick=async()=>{
   if(!(draft.name||'').trim()){toast('اكتب اسم المريض');return}
-  draft.name=draft.name.trim();draft.updated=Date.now();
+  draft.name=draft.name.trim();draft.total=draft.total?String(num(draft.total)):'';draft.payments=draft.payments||[];draft.updated=Date.now();
   const n0=$('#n0');if(n0&&n0.value.trim())draft.notes.push({d:todayStr(),t:n0.value.trim()});
   $('#save').disabled=true;await put('cases',draft);
   const p0=$('#p0');if(p0&&p0.files.length)await addPhotos(draft.id,[...p0.files]);
@@ -231,7 +315,7 @@ async function doImport(file){
 function rHelp(){
  setHeader('كيف أستخدمه');
  app.innerHTML='<div class="warn"><b>مهم:</b> كل البيانات والصور متخزنة <b>على التليفون ده وفي المتصفح ده فقط</b>. مفيش سيرفر ومفيش حساب ومفيش حاجة بتتبعت لأي حد. لو مسحت بيانات المتصفح (Clear browsing data / Clear site data) أو غيرت التليفون أو مسحت التطبيق، البيانات هتضيع. <b>خد نسخة احتياطية بانتظام</b> من تبويب «نسخة احتياطية».</div>'
- +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> «تصدير» بيعمل ملف واحد تحفظه برّه التليفون. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
+ +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> «تصدير» بيعمل ملف واحد تحفظه برّه التليفون. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
  +'<div class="card"><h2 style="margin-top:0">إضافته للشاشة الرئيسية</h2><ol><li><b>آيفون (Safari):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». افتحه دايماً من الأيقونة دي.</li><li><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol><div class="k">بعد أول فتح بالإنترنت بيشتغل بدون إنترنت.</div></div>'
  +'<div class="card"><h2 style="margin-top:0">خصوصية</h2><div class="v">التطبيق مفيهوش أي تتبع أو إحصائيات. رابط الصفحة نفسه ما فيهوش أي بيانات مرضى. بيانات المرضى على جهازك إنت بس. حافظ على قفل التليفون.</div></div>';
 }
