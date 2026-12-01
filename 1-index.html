@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الحالات">
+<meta name="robots" content="noindex,nofollow">
+<title>متابعة الحالات</title>
+<link rel="manifest" id="mf">
+<link rel="icon" id="ic" href="">
+<link rel="apple-touch-icon" id="ati" href="">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#0f766e;--gd:#0b5a54;--bg:#f4f6f6;--c:#fff;--t:#17262b;--m:#5d6f74;--l:#dbe3e4;--r:#c0392b;--o:#b45309}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:19px;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-width:44px;height:40px;font-size:15px;padding:0 12px}
+main{padding:12px;max-width:640px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--l);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;border:0;background:none;padding:12px 2px;font-size:13px;color:var(--m);min-height:56px}
+nav.tabs button.on{color:var(--g);font-weight:700;box-shadow:inset 0 3px 0 var(--g)}
+.fab{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom));inset-inline-start:16px;z-index:7;background:var(--g);color:#fff;border:0;border-radius:28px;height:52px;padding:0 20px;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--l);border-radius:10px;background:#fff;color:var(--t)}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:14px;color:var(--m);margin:12px 0 4px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:flex;gap:12px;align-items:center;background:var(--c);border:1px solid var(--l);border-radius:14px;padding:10px;margin:8px 0;width:100%;text-align:start;font:inherit;color:inherit}
+.th{width:56px;height:56px;border-radius:10px;background:#e6eeee;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--gd);font-size:24px;font-weight:700}
+.row .b{flex:1;min-width:0}
+.row .n{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--m);font-size:14px;margin-top:3px}
+.tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:13px;background:#e6f2f0;color:var(--gd)}
+.tag.od{background:#fdeaea;color:var(--r)}.tag.td{background:#fff1dc;color:var(--o)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;background:var(--g);color:#fff;min-height:48px}
+.btn.s{background:#e6eeee;color:var(--t)}.btn.d{background:#fdeaea;color:var(--r)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btns .btn{flex:1;min-width:120px}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#dde}
+.k{color:var(--m);font-size:13px;margin-top:10px}.v{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.empty{text-align:center;color:var(--m);padding:40px 10px}
+.warn{background:#fff7e6;border:1px solid #f0d9a8;color:#7a4b00;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.7;margin:10px 0}
+.note{border-top:1px solid var(--l);padding:8px 0}.note:first-child{border-top:0}
+dialog{border:0;border-radius:14px;padding:16px;max-width:92vw;width:420px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#viewer{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+#viewer.on{display:flex}
+#viewer .bar{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px}
+#viewer .bar button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700}
+#viewer .st{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;bottom:calc(130px + env(safe-area-inset-bottom));inset-inline:16px;background:#17262b;color:#fff;padding:12px;border-radius:12px;text-align:center;z-index:60;display:none}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sum div{background:#e6f2f0;border-radius:12px;padding:10px;text-align:center}.sum b{display:block;font-size:18px;margin-top:4px}
+.sum .full{grid-column:1/-1}.sum .rem{background:#fff1dc}.sum .rem b{color:var(--o)}.sum small{color:var(--m);font-size:13px}
+.pay{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--l);padding:8px 0;gap:8px}
+.pay:first-of-type{border-top:0}.pay button{border:0;background:#fdeaea;color:var(--r);border-radius:8px;min-height:36px;padding:0 10px;font:inherit}
+.endo{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.endo th{font-size:12px;color:var(--m);font-weight:600;text-align:center;padding:4px 2px;border-bottom:2px solid var(--l)}
+.endo td{padding:8px 2px;text-align:center;border-top:1px solid var(--l);vertical-align:middle}
+.endo tr.r{cursor:pointer}.endo tr.r:active{background:#eef5f4}
+.endo .tn{font-size:20px;font-weight:800;color:var(--gd);direction:ltr}.endo .wl{font-size:18px;font-weight:800;direction:ltr}
+.endo .sub td{border-top:0;padding:0 4px 8px;text-align:start;color:var(--m);font-size:13px;line-height:1.6}
+.endo .num{color:var(--m);font-size:13px}.endo .ltr{direction:ltr;unicode-bidi:embed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+h2{font-size:17px;margin:16px 0 4px}
+ol{padding-inline-start:20px;line-height:1.9}
+</style>
+</head>
+<body>
+<header><button id="back" hidden aria-label="رجوع">→</button><h1 id="title">الحالات</h1><button id="hb" hidden></button></header>
+<main id="app"></main>
+<button class="fab" id="fab">+ حالة جديدة</button>
+<nav class="tabs" id="tabs">
+<button data-v="list" class="on">الحالات</button>
+<button data-v="fu">المتابعات</button>
+<button data-v="money">الحسابات</button>
+<button data-v="data">نسخة احتياطية</button>
+<button data-v="help">كيف أستخدمه</button>
+</nav>
+<div id="viewer"><div class="bar"><button id="vc">إغلاق</button><button id="vd" style="background:#c0392b;color:#fff">حذف الصورة</button></div><div class="st"><img id="vi" alt=""></div></div>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt" style="margin:0 0 6px;font-size:18px">حذف الحالة</h2><div id="dlgb" class="v" style="font-size:15px;line-height:1.9"></div><div class="btns"><button class="btn d" id="dlgok">حذف نهائي</button><button class="btn s" id="dlgno">إلغاء</button></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtD=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const AR='٠١٢٣٤٥٦٧٨٩';
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[٫,]/g,'.'));return isFinite(n)?n:0};
+const money=n=>(Math.round(n*100)/100).toLocaleString('en-US')+' ج';
+const paidOf=c=>(c.payments||[]).reduce((t,p)=>t+num(p.a),0);
+const balOf=c=>num(c.total)-paidOf(c);
+const norm=s=>String(s||'').toLowerCase().replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('clinic-cases',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('cases',{keyPath:'id'});const p=d.createObjectStore('photos',{keyPath:'id'});p.createIndex('caseId','caseId')};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);let out;const s=t.objectStore?null:null;out=fn(t);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const getAll=st=>new Promise((res,rej)=>{const r=db.transaction(st).objectStore(st).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const getOne=(st,id)=>new Promise((res,rej)=>{const r=db.transaction(st).objectStore(st).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const put=(st,v)=>tx(st,'readwrite',t=>t.objectStore(st).put(v));
+const del=(st,id)=>tx(st,'readwrite',t=>t.objectStore(st).delete(id));
+const photosOf=id=>new Promise((res,rej)=>{const r=db.transaction('photos').objectStore('photos').index('caseId').getAll(id);r.onsuccess=()=>res(r.result.sort((a,b)=>a.at-b.at));r.onerror=()=>rej(r.error)});
+async function delCase(id){const ps=await photosOf(id);await new Promise((res,rej)=>{const t=db.transaction(['cases','photos'],'readwrite');t.objectStore('cases').delete(id);ps.forEach(p=>t.objectStore('photos').delete(p.id));t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function askDel(name){
+ const d=$('#dlg');
+ if(!d||typeof d.showModal!=='function')return Promise.resolve(confirm('حذف حالة «'+name+'» نهائياً؟ هتتحذف معاها كل الصور والدفعات وجدول علاج العصب. مفيش رجوع.'));
+ $('#dlgb').innerHTML='هيتم حذف حالة «<b>'+esc(name)+'</b>» نهائياً من على الجهاز ده، ومعاها كل اللي متسجل عليها:'
+  +'<div style="margin-top:6px">• كل الصور والأشعة<br>• كل الدفعات المسجلة<br>• كل صفوف جدول علاج العصب<br>• كل الملاحظات</div>'
+  +'<div style="margin-top:8px;color:var(--r);font-weight:700">مفيش رجوع بعد الحذف.</div>'
+  +'<div style="margin-top:6px;color:var(--m);font-size:14px">لو محتاج البيانات دي، اعمل نسخة احتياطية الأول من تبويب «نسخة احتياطية».</div>';
+ return new Promise(res=>{
+  const done=v=>{$('#dlgok').onclick=null;$('#dlgno').onclick=null;d.oncancel=null;if(d.open)d.close();res(v)};
+  $('#dlgok').onclick=()=>done(true);
+  $('#dlgno').onclick=()=>done(false);
+  d.oncancel=e=>{e.preventDefault();done(false)};
+  d.showModal();$('#dlgno').focus();
+ });
+}
+/* ---------- images ---------- */
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{res({i,u})};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+function drawScaled(i,max,q){const w=i.naturalWidth,h=i.naturalHeight,s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',q))}
+async function compress(file){const{i,u}=await loadImg(file);try{const full=await drawScaled(i,1600,.8);const thumb=await drawScaled(i,200,.7);return{full,thumb}}finally{URL.revokeObjectURL(u)}}
+const urls=[];function url(b){const u=URL.createObjectURL(b);urls.push(u);return u}
+function freeUrls(){while(urls.length)URL.revokeObjectURL(urls.pop())}
+/* ---------- state ---------- */
+let view='list',cur=null,q='',draft=null,dirty=false;
+const app=$('#app');
+function setHeader(t,back,hb){$('#title').textContent=t;$('#back').hidden=!back;const b=$('#hb');b.hidden=!hb;if(hb){b.textContent=hb.t;b.onclick=hb.f}}
+function setTabs(v){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=(view==='list')?'':'none'}
+async function go(v,id){if(v!=='detail'||id!==cur)endoEd=null;if(dirty&&(view==='form')&&!confirm('فيه تعديلات ما اتحفظتش. تخرج بدون حفظ؟'))return;dirty=false;freeUrls();view=v;cur=id||null;await render()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#fab').onclick=()=>go('form',null);
+$('#back').onclick=()=>go(view==='form'&&cur?'detail':'list',view==='form'?cur:null);
+async function render(){
+ const tab=['list','fu','money','data','help'].includes(view)?view:(view==='detail'||view==='form'?'list':view);
+ setTabs(tab);window.scrollTo(0,0);
+ try{ if(view==='list')await rList();else if(view==='fu')await rFu();else if(view==='detail')await rDetail();else if(view==='form')await rForm();else if(view==='money')await rMoney();else if(view==='data')rData();else rHelp(); }
+ catch(e){app.innerHTML='<div class="warn">حصلت مشكلة في قراءة البيانات: '+esc(e&&e.message||e)+'</div>'}
+}
+/* ---------- list ---------- */
+async function thumbMap(){const ps=await getAll('photos');const m={};ps.sort((a,b)=>a.at-b.at).forEach(p=>{if(!m[p.caseId])m[p.caseId]=p});return m}
+function fuTag(d){if(!d)return'';const t=todayStr();return d<t?'<span class="tag od">متأخرة '+fmtD(d)+'</span>':d===t?'<span class="tag td">النهاردة</span>':'<span class="tag">'+fmtD(d)+'</span>'}
+function rowHTML(c,tm){const p=tm[c.id];return'<button class="row" data-id="'+c.id+'">'+(p?'<img class="th" alt="" src="'+url(p.thumb)+'">':'<div class="th">'+esc((c.name||'?').trim().charAt(0))+'</div>')+'<div class="b"><div class="n">'+esc(c.name)+'</div><div class="s">'+(c.phone?esc(c.phone)+' · ':'')+'المتابعة: '+(c.next?fuTag(c.next):'غير محددة')+'</div></div></button>'}
+function bindRows(){app.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=()=>go('detail',r.dataset.id))}
+async function rList(){
+ setHeader('الحالات');
+ const[cs,tm]=await Promise.all([getAll('cases'),thumbMap()]);
+ cs.sort((a,b)=>(b.updated||0)-(a.updated||0));
+ const nq=norm(q);const f=nq?cs.filter(c=>norm(c.name).includes(nq)||norm(c.phone).includes(nq)):cs;
+ app.innerHTML='<input id="q" type="search" placeholder="ابحث بالاسم أو رقم التليفون" value="'+esc(q)+'" enterkeyhint="search"><div style="margin-top:6px;color:var(--m);font-size:14px">'+cs.length+' حالة</div><div id="rows"></div>';
+ const rows=$('#rows');
+ const draw=()=>{const nq2=norm(q);const ff=nq2?cs.filter(c=>norm(c.name).includes(nq2)||norm(c.phone).includes(nq2)):cs;rows.innerHTML=ff.length?ff.map(c=>rowHTML(c,tm)).join(''):'<div class="empty">'+(cs.length?'مفيش نتيجة للبحث ده':'لسه مفيش حالات.<br>اضغط «+ حالة جديدة» عشان تضيف أول حالة.')+'</div>';bindRows()};
+ draw();$('#q').oninput=e=>{q=e.target.value;draw()};
+}
+/* ---------- follow-ups ---------- */
+async function rFu(){
+ setHeader('المتابعات');
+ const[cs,tm]=await Promise.all([getAll('cases'),thumbMap()]);
+ const w=cs.filter(c=>c.next).sort((a,b)=>a.next<b.next?-1:a.next>b.next?1:0);
+ const t=todayStr();const od=w.filter(c=>c.next<t),td=w.filter(c=>c.next===t),up=w.filter(c=>c.next>t);
+ const sec=(h,a)=>a.length?'<h2>'+h+' ('+a.length+')</h2>'+a.map(c=>rowHTML(c,tm)).join(''):'';
+ app.innerHTML=(w.length?sec('متأخرة',od)+sec('النهاردة',td)+sec('جاية',up):'<div class="empty">مفيش متابعات محددة.<br>حط تاريخ «المتابعة الجاية» في أي حالة وهتظهر هنا.</div>');
+ bindRows();
+}
+/* ---------- detail ---------- */
+function billHTML(c){
+ const pays=(c.payments||[]).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);const paid=paidOf(c),bal=balOf(c);
+ return '<div class="card"><b>الحساب</b><div class="sum"><div><small>الإجمالي</small><b>'+money(num(c.total))+'</b></div><div><small>المدفوع</small><b>'+money(paid)+'</b></div><div class="full '+(bal>0?'rem':'')+'"><small>'+(bal<0?'زيادة عن الإجمالي':'المتبقي')+'</small><b>'+money(Math.abs(bal))+'</b></div></div>'
+ +'<label>إجمالي سعر العلاج (جنيه)</label><div class="two" style="grid-template-columns:1fr auto"><input id="tot" inputmode="decimal" value="'+esc(c.total||'')+'" placeholder="0"><button class="btn s" id="stot">حفظ</button></div>'
+ +'<h2>الدفعات ('+pays.length+')</h2>'+(pays.length?pays.map(p=>'<div class="pay"><div><b>'+money(num(p.a))+'</b><div class="k" style="margin:0">'+fmtD(p.d)+'</div></div><button data-pd="'+p.id+'">حذف</button></div>').join(''):'<div class="k">مفيش دفعات لسه</div>')
+ +'<div class="two"><div><label>المبلغ المدفوع</label><input id="pa" inputmode="decimal" placeholder="0"></div><div><label>التاريخ</label><input id="pdt" type="date" value="'+todayStr()+'" dir="ltr" style="text-align:right"></div></div><div class="btns"><button class="btn" id="addpay">+ تسجيل دفعة</button></div></div>';
+}
+let endoEd=null;
+const fdiOK=t=>/^(1[1-8]|2[1-8]|3[1-8]|4[1-8]|5[1-5]|6[1-5]|7[1-5]|8[1-5])$/.test(t);
+function endoSorted(c){return (c.endo||[]).slice().sort((a,b)=>(num(a.tooth)-num(b.tooth))||(a.d<b.d?-1:a.d>b.d?1:0)||((a.at||0)-(b.at||0)))}
+function endoHTML(c){
+ const rows=endoSorted(c);
+ let h='<div class="card"><b>جدول علاج العصب ('+rows.length+')</b>';
+ if(rows.length){h+='<table class="endo"><thead><tr><th>#</th><th>السن</th><th>القناة</th><th>الطول (مم)</th><th>MAF</th><th>التاريخ</th></tr></thead><tbody>'
+  +rows.map((r,i)=>'<tr class="r" data-e="'+r.id+'"><td class="num">'+(i+1)+'</td><td class="tn">'+esc(r.tooth)+'</td><td>'+esc(r.canal)+'</td><td class="wl">'+(r.wl?esc(r.wl):'—')+'</td><td class="ltr">'+esc(r.maf)+'</td><td style="font-size:12px;color:var(--m)">'+fmtD(r.d)+'</td></tr>'
+  +((r.files||r.notes)?'<tr class="sub" data-e="'+r.id+'"><td></td><td colspan="5">'+(r.files?'المبارد بالترتيب: '+r.files.split(/[,،\s]+/).filter(Boolean).map(x=>'<bdi dir="ltr"><b>'+esc(x)+'</b></bdi>').join(' ‹ '):'')+(r.files&&r.notes?' · ':'')+esc(r.notes)+'</td></tr>':'')).join('')+'</tbody></table><div class="k">اضغط على أي صف للتعديل أو الحذف</div>';}
+ else h+='<div class="k">مفيش قنوات متسجلة لسه</div>';
+ if(endoEd){const r=endoEd==='new'?{d:todayStr()}:((c.endo||[]).find(x=>x.id===endoEd)||{d:todayStr()});
+  const I=(k,l,ex)=>'<div><label>'+l+'</label><input data-ek="'+k+'" value="'+esc(r[k])+'" '+(ex||'')+'></div>';
+  h+='<div style="border-top:2px solid var(--g);margin-top:12px;padding-top:4px"><b>'+(endoEd==='new'?'قناة جديدة':'تعديل القناة')+'</b>'
+  +'<div class="two">'+I('tooth','رقم السن (FDI)','inputmode="numeric" placeholder="46" dir="ltr" style="text-align:right" maxlength="2"')+I('canal','القناة','list="cn" placeholder="MB / DB / P / L" dir="ltr" style="text-align:right"')+'</div>'
+  +'<datalist id="cn"><option>MB</option><option>MB2</option><option>DB</option><option>P</option><option>L</option><option>B</option><option>M</option><option>D</option><option>1</option><option>2</option><option>3</option></datalist>'
+  +'<div class="two">'+I('wl','الطول المضبوط WL (مم)','inputmode="decimal" placeholder="21.5" dir="ltr" style="text-align:right"')+I('maf','المبرد الرئيسي MAF','placeholder="35" dir="ltr" style="text-align:right"')+'</div>'
+  +'<label>المبارد المستخدمة بالترتيب</label><input data-ek="files" value="'+esc(r.files)+'" placeholder="15, 20, 25, 30, 35, 40" dir="ltr" style="text-align:right">'
+  +'<label>تاريخ الزيارة</label><input data-ek="d" type="date" value="'+esc(r.d||todayStr())+'" dir="ltr" style="text-align:right">'
+  +'<label>ملاحظات</label><textarea data-ek="notes" style="min-height:60px">'+esc(r.notes)+'</textarea>'
+  +'<div class="btns"><button class="btn" id="esave">حفظ</button>'+(endoEd!=='new'?'<button class="btn d" id="edel">حذف</button>':'')+'<button class="btn s" id="ecancel">إلغاء</button></div></div>';}
+ else h+='<div class="btns"><button class="btn" id="eadd">+ إضافة قناة</button></div>';
+ return h+'</div>';
+}
+function bindEndo(c){
+ const redo=async()=>{await render()};
+ const add=$('#eadd');if(add)add.onclick=()=>{endoEd='new';redo()};
+ app.querySelectorAll('[data-e]').forEach(t=>t.onclick=()=>{endoEd=t.dataset.e;redo()});
+ const cn=$('#ecancel');if(cn)cn.onclick=()=>{endoEd=null;redo()};
+ const sv=$('#esave');if(sv)sv.onclick=async()=>{
+  const g=k=>{const e=app.querySelector('[data-ek='+k+']');return e?e.value.trim():''};
+  const tooth=g('tooth').replace(/[٠-٩]/g,d=>AR.indexOf(d));
+  if(!fdiOK(tooth))return toast('رقم السن لازم يكون FDI صحيح (مثلاً 46 أو 11)');
+  if(!g('canal'))return toast('اكتب اسم أو رقم القناة');
+  const wl=g('wl')?String(num(g('wl'))):'';
+  const row={tooth,canal:g('canal'),wl,files:g('files'),maf:g('maf'),d:g('d')||todayStr(),notes:g('notes')};
+  c.endo=c.endo||[];
+  if(endoEd==='new')c.endo.push(Object.assign({id:uid(),at:Date.now()},row));
+  else{const x=c.endo.find(z=>z.id===endoEd);if(x)Object.assign(x,row)}
+  c.updated=Date.now();await put('cases',c);endoEd=null;toast('اتحفظت القناة');await redo()};
+ const dl=$('#edel');if(dl)dl.onclick=async()=>{if(!confirm('تحذف القناة دي؟'))return;c.endo=(c.endo||[]).filter(z=>z.id!==endoEd);c.updated=Date.now();await put('cases',c);endoEd=null;await redo()};
+}
+function bindBill(c){
+ $('#stot').onclick=async()=>{c.total=String(num($('#tot').value)||'');c.updated=Date.now();await put('cases',c);toast('اتحفظ الإجمالي');await render()};
+ $('#addpay').onclick=async()=>{const a=num($('#pa').value);if(a<=0)return toast('اكتب مبلغ صحيح');const d=$('#pdt').value||todayStr();c.payments=c.payments||[];c.payments.push({id:uid(),d,a});c.updated=Date.now();await put('cases',c);toast('اتسجلت الدفعة');await render()};
+ app.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{if(!confirm('تحذف الدفعة دي؟'))return;c.payments=c.payments.filter(p=>p.id!==b.dataset.pd);c.updated=Date.now();await put('cases',c);await render()});
+}
+async function rMoney(){
+ setHeader('الحسابات');
+ const cs=await getAll('cases');const ym=todayStr().slice(0,7);
+ let col=0,out=0,mon=0;const owing=[];
+ cs.forEach(c=>{col+=paidOf(c);(c.payments||[]).forEach(p=>{if((p.d||'').slice(0,7)===ym)mon+=num(p.a)});const b=balOf(c);if(b>0){out+=b;owing.push({c,b})}});
+ owing.sort((a,b)=>b.b-a.b);
+ app.innerHTML='<div class="sum"><div><small>إجمالي المحصّل</small><b>'+money(col)+'</b></div><div class="rem"><small>إجمالي المتبقي</small><b>'+money(out)+'</b></div><div class="full"><small>محصّل الشهر ده</small><b>'+money(mon)+'</b></div></div>'
+ +'<h2>عليهم مبالغ متبقية ('+owing.length+')</h2>'
+ +(owing.length?owing.map(o=>'<button class="row" data-id="'+o.c.id+'"><div class="th">'+esc((o.c.name||'?').trim().charAt(0))+'</div><div class="b"><div class="n">'+esc(o.c.name)+'</div><div class="s">مدفوع '+money(paidOf(o.c))+' من '+money(num(o.c.total))+'</div></div><span class="tag td">'+money(o.b)+'</span></button>').join(''):'<div class="empty">مفيش مبالغ متبقية.<br>الحسابات بتظهر لما تحط إجمالي سعر العلاج في الحالة.</div>');
+ bindRows();
+}
+async function rDetail(){
+ const c=await getOne('cases',cur);if(!c){return go('list')}
+ setHeader(c.name,true,{t:'تعديل',f:()=>go('form',c.id)});
+ const ps=await photosOf(c.id);
+ const f=(k,v)=>v?'<div class="k">'+k+'</div><div class="v">'+esc(v)+'</div>':'';
+ const notes=(c.notes||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+ app.innerHTML='<div class="card"><div>'+fuTag(c.next)+(c.next?'':'<span class="tag">لا توجد متابعة</span>')+'</div>'
+ +(c.phone?'<div class="k">التليفون</div><div class="v"><a href="tel:'+esc(c.phone)+'" style="color:var(--g)">'+esc(c.phone)+'</a></div>':'')
+ +f('السن',c.age)+f('أول زيارة',c.first?fmtD(c.first):'')+f('الشكوى',c.complaint)+f('التشخيص',c.diag)+f('خطة العلاج',c.plan)+'</div>'
+ +billHTML(c)+endoHTML(c)
+ +'<div class="card"><b>الصور والأشعة ('+ps.length+')</b><div class="ph" id="ph" style="margin-top:8px">'+ps.map(p=>'<img data-p="'+p.id+'" alt="صورة" src="'+url(p.thumb)+'">').join('')+'</div>'
+ +'<div class="btns"><label class="btn s" style="margin:0;text-align:center;color:var(--t)">+ إضافة صور<input id="addp" type="file" accept="image/*" multiple hidden></label></div></div>'
+ +'<div class="card"><b>ملاحظات المتابعة</b>'+(notes.length?notes.map(n=>'<div class="note"><div class="k" style="margin:0">'+fmtD(n.d)+'</div><div class="v">'+esc(n.t)+'</div></div>').join(''):'<div class="k">مفيش ملاحظات لسه</div>')
+ +'<label>ملاحظة جديدة</label><textarea id="nn" placeholder="اكتب اللي حصل في الزيارة"></textarea><div class="btns"><button class="btn" id="addn">حفظ الملاحظة</button></div></div>'
+ +'<div class="btns"><button class="btn d" id="delc">حذف الحالة</button></div>';
+ bindBill(c);bindEndo(c);
+ $('#addp').onchange=async e=>{await addPhotos(c.id,[...e.target.files]);await render()};
+ app.querySelectorAll('#ph img').forEach(i=>i.onclick=()=>openViewer(i.dataset.p,ps));
+ $('#addn').onclick=async()=>{const t=$('#nn').value.trim();if(!t)return toast('اكتب الملاحظة الأول');c.notes=c.notes||[];c.notes.push({d:todayStr(),t});c.updated=Date.now();await put('cases',c);toast('اتحفظت');await render()};
+ $('#delc').onclick=async()=>{
+  if(!(await askDel(c.name)))return;
+  const np=(await photosOf(c.id)).length;
+  try{await delCase(c.id)}catch(e){toast('ما قدرناش نحذف الحالة، جرّب تاني');return}
+  endoEd=null;toast('اتحذفت حالة '+c.name+(np?' ومعاها '+np+' صورة':''));await go('list');
+ };
+}
+async function addPhotos(cid,files){
+ let n=0,bad=0;for(const f of files){try{toast('بتجهز الصورة '+(n+1)+' من '+files.length+'…');const{full,thumb}=await compress(f);await put('photos',{id:uid(),caseId:cid,blob:full,thumb,at:Date.now()+n});n++}catch(e){bad++}}
+ if(n){const c=await getOne('cases',cid);if(c){c.updated=Date.now();await put('cases',c)}}
+ toast(n?'اتضافت '+n+' صورة'+(bad?' (و'+bad+' ما اتقراتش)':''):'الصورة ما اتقراتش');
+}
+let vp=null,vlist=[];
+function openViewer(id,ps){vlist=ps;vp=ps.find(p=>p.id===id);const u=URL.createObjectURL(vp.blob);$('#vi').src=u;$('#vi').dataset.u=u;$('#viewer').classList.add('on')}
+function closeViewer(){$('#viewer').classList.remove('on');const u=$('#vi').dataset.u;if(u)URL.revokeObjectURL(u);$('#vi').removeAttribute('src');vp=null}
+$('#vc').onclick=closeViewer;
+$('#vd').onclick=async()=>{if(vp&&confirm('تحذف الصورة دي؟')){await del('photos',vp.id);closeViewer();await render()}};
+/* ---------- form ---------- */
+async function rForm(){
+ const c=cur?await getOne('cases',cur):null;
+ draft=c?JSON.parse(JSON.stringify(c)):{id:uid(),notes:[],first:todayStr()};
+ setHeader(c?'تعديل الحالة':'حالة جديدة',true);
+ const I=(k,l,t,ex)=>'<label>'+l+'</label><input data-k="'+k+'" type="'+(t||'text')+'" value="'+esc(draft[k])+'" '+(ex||'')+'>';
+ const T=(k,l)=>'<label>'+l+'</label><textarea data-k="'+k+'">'+esc(draft[k])+'</textarea>';
+ app.innerHTML='<div class="card">'+I('name','الاسم *','text','autocomplete="off"')+I('phone','التليفون','tel','inputmode="tel" dir="ltr" style="text-align:right"')+I('age','السن','text','inputmode="numeric"')+I('first','تاريخ أول زيارة','date','dir="ltr" style="text-align:right"')+T('complaint','الشكوى')+T('diag','التشخيص')+T('plan','خطة العلاج')+I('total','إجمالي سعر العلاج (جنيه)','text','inputmode="decimal"')+I('next','تاريخ المتابعة الجاية','date','dir="ltr" style="text-align:right"')
+ +(c?'':'<label>ملاحظة أولى (اختياري)</label><textarea id="n0"></textarea><label>صور وأشعة (اختياري)</label><input id="p0" type="file" accept="image/*" multiple>')
+ +'</div><div class="btns"><button class="btn" id="save">حفظ</button><button class="btn s" id="cancel">إلغاء</button></div>';
+ app.querySelectorAll('[data-k]').forEach(e=>{e.oninput=()=>{draft[e.dataset.k]=e.value;dirty=true}});
+ $('#cancel').onclick=()=>{dirty=false;go(cur?'detail':'list',cur)};
+ $('#save').onclick=async()=>{
+  if(!(draft.name||'').trim()){toast('اكتب اسم المريض');return}
+  draft.name=draft.name.trim();draft.total=draft.total?String(num(draft.total)):'';draft.payments=draft.payments||[];draft.updated=Date.now();
+  const n0=$('#n0');if(n0&&n0.value.trim())draft.notes.push({d:todayStr(),t:n0.value.trim()});
+  $('#save').disabled=true;await put('cases',draft);
+  const p0=$('#p0');if(p0&&p0.files.length)await addPhotos(draft.id,[...p0.files]);
+  dirty=false;toast('اتحفظت');view='detail';cur=draft.id;await render();
+ };
+}
+/* ---------- backup ---------- */
+function rData(){
+ setHeader('نسخة احتياطية');
+ app.innerHTML='<div class="warn">⚠️ بيانات الحالات متخزنة <b>في متصفح التليفون ده بس</b>. لو مسحت بيانات المتصفح أو غيرت التليفون هتضيع. خد نسخة احتياطية بشكل منتظم واحفظها في مكان آمن تحت سيطرتك (كمبيوتر شخصي أو فلاشة).</div>'
+ +'<div class="warn" style="background:#fdeaea;border-color:#f1b4ae;color:#8a1f14"><b>بيانات مرضى حساسة.</b> ملف النسخة الاحتياطية فيه أسماء وتليفونات وتشخيصات وصور أشعة المرضى. ما تبعتوش ولا ترفعه على واتساب أو جوجل درايف أو أي خدمة أو شخص <b>إلا لو متشفّر بكلمة سر</b>.</div>'
+ +'<div class="card"><b>تصدير مشفّر بكلمة سر (موصى به)</b><div class="k">الملف بيتقفل بكلمة سر من اختيارك، ومحدش يقدر يفتحه من غيرها. <b>لو نسيت كلمة السر مفيش أي طريقة لاسترجاعها.</b></div>'
+ +'<label>كلمة السر (8 حروف على الأقل)</label><input id="pw1" type="password" autocomplete="new-password" dir="ltr" style="text-align:right"><label>أعد كتابة كلمة السر</label><input id="pw2" type="password" autocomplete="new-password" dir="ltr" style="text-align:right">'
+ +'<div id="exinfo" class="k"></div><div class="btns"><button class="btn" id="exe">تصدير مشفّر</button></div></div>'
+ +'<div class="card"><b>تصدير بدون تشفير</b><div class="k" style="color:var(--r)">الملف مقروء لأي حد يفتحه. استخدمه فقط لو هتحفظه في مكان خاص بيك ومش هتبعته لحد.</div><div class="btns"><button class="btn s" id="ex">تصدير بدون تشفير</button></div></div>'
+ +'<div class="card"><b>استرجاع من نسخة احتياطية</b><div class="k">اختار ملف النسخة (مشفّر أو عادي). الحالات الموجودة بنفس الرقم هتتحدّث والباقي هيفضل زي ما هو.</div><div class="btns"><label class="btn s" style="margin:0;text-align:center;color:var(--t)">اختيار ملف<input id="im" type="file" accept=".json,application/json" hidden></label></div><div id="impass"></div></div>';
+ const last=localStorage.getItem('lastExport');
+ $('#exinfo').textContent=last?'آخر تصدير: '+fmtD(last):'ما اتعملش تصدير قبل كده.';
+ $('#ex').onclick=()=>{if(confirm('الملف ده هيكون مقروء وفيه بيانات مرضى حساسة. متأكد إنك عايز تصدير بدون تشفير؟'))doExport()};
+ $('#exe').onclick=()=>doExportEnc();
+ $('#im').onchange=e=>doImport(e.target.files[0]);
+}
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const unb64=(s,t)=>{const bin=atob(s),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:t||'image/jpeg'})};
+async function buildBackup(){
+ const cs=await getAll('cases'),ps=await getAll('photos');const parts=['{"app":"clinic-cases","version":1,"exportedAt":'+JSON.stringify(new Date().toISOString())+',"cases":'+JSON.stringify(cs)+',"photos":['];
+ for(let i=0;i<ps.length;i++){const p=ps[i];parts.push((i?',':'')+JSON.stringify({id:p.id,caseId:p.caseId,at:p.at,full:await b64(p.blob),thumb:await b64(p.thumb)}))}
+ parts.push(']}');return{blob:new Blob(parts,{type:'application/json'}),nc:cs.length,np:ps.length};
+}
+/* ---- encryption: PBKDF2-SHA256 (600k) -> AES-256-GCM ---- */
+const KDF_ITER=600000;
+async function deriveKey(pw,salt,iter){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptBlob(blob,pw){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveKey(pw,salt,KDF_ITER);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());
+ const hdr='{"app":"clinic-cases-enc","version":1,"kdf":"PBKDF2-SHA256","iter":'+KDF_ITER+',"cipher":"AES-256-GCM","salt":"'+await b64(new Blob([salt]))+'","iv":"'+await b64(new Blob([iv]))+'","data":"';
+ return new Blob([hdr,await b64(new Blob([ct])),'"}'],{type:'application/json'});
+}
+async function decryptObj(j,pw){
+ const salt=await unb64(j.salt).arrayBuffer(),iv=await unb64(j.iv).arrayBuffer();
+ if(!(j.iter>=100000&&j.iter<=5000000))throw new Error('ملف تالف');
+ const key=await deriveKey(pw,new Uint8Array(salt),j.iter);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv)},key,await unb64(j.data).arrayBuffer());
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function doExport(){
+ try{toast('بيجهز النسخة…');const{blob,nc,np}=await buildBackup();saveFile(blob,'clinic-backup-PLAIN-'+todayStr()+'.json');
+  localStorage.setItem('lastExport',todayStr());toast('اتصدّر بدون تشفير: '+nc+' حالة و'+np+' صورة ('+(blob.size/1048576).toFixed(1)+' ميجا)');$('#exinfo').textContent='آخر تصدير: '+fmtD(todayStr());
+ }catch(e){toast('فشل التصدير: '+(e&&e.message||e))}
+}
+async function doExportEnc(){
+ const a=$('#pw1').value,b=$('#pw2').value;
+ if(a.length<8)return toast('كلمة السر لازم تكون 8 حروف على الأقل');
+ if(a!==b)return toast('كلمتين السر مش متطابقتين');
+ try{toast('بيشفّر… ثواني');await new Promise(r=>setTimeout(r,50));const{blob,nc,np}=await buildBackup();const enc=await encryptBlob(blob,a);
+  saveFile(enc,'clinic-backup-ENC-'+todayStr()+'.json');localStorage.setItem('lastExport',todayStr());
+  $('#pw1').value='';$('#pw2').value='';toast('اتصدّر مشفّر: '+nc+' حالة و'+np+' صورة. احفظ كلمة السر');$('#exinfo').textContent='آخر تصدير: '+fmtD(todayStr());
+ }catch(e){toast('فشل التصدير: '+(e&&e.message||e))}
+}
+async function importObj(j){
+ if(j.app!=='clinic-cases'||!Array.isArray(j.cases)||!Array.isArray(j.photos))throw new Error('الملف مش نسخة احتياطية من التطبيق ده');
+ if(!confirm('هيتم استرجاع '+j.cases.length+' حالة و'+j.photos.length+' صورة. الحالات الموجودة بنفس الرقم هتتحدّث. نكمل؟'))return false;
+ for(const c of j.cases)await put('cases',c);
+ for(const p of j.photos)await put('photos',{id:p.id,caseId:p.caseId,at:p.at,blob:unb64(p.full),thumb:unb64(p.thumb)});
+ toast('تم الاسترجاع: '+j.cases.length+' حالة');go('list');return true;
+}
+async function doImport(file){
+ if(!file)return;
+ try{const j=JSON.parse(await file.text());
+  if(j&&j.app==='clinic-cases-enc'){
+   const box=$('#impass');box.innerHTML='<div class="warn" style="background:#e6f2f0;border-color:#b9d9d4;color:var(--gd)">الملف ده مشفّر. اكتب كلمة السر.</div><input id="ipw" type="password" autocomplete="current-password" dir="ltr" style="text-align:right"><div class="btns"><button class="btn" id="idec">فك التشفير واسترجاع</button></div><div id="ierr" class="k" style="color:var(--r)"></div>';
+   $('#idec').onclick=async()=>{const pw=$('#ipw').value;if(!pw)return;$('#ierr').textContent='';$('#idec').disabled=true;
+    try{toast('بيفك التشفير…');await new Promise(r=>setTimeout(r,50));let o;try{o=await decryptObj(j,pw)}catch(e){$('#ierr').textContent='كلمة السر غلط أو الملف تالف. ماتحصلش أي تغيير في بياناتك.';$('#idec').disabled=false;return}
+     const done=await importObj(o);if(!done)$('#idec').disabled=false;}catch(e){toast('فشل الاسترجاع: '+(e&&e.message||e));$('#idec').disabled=false}};
+   return;}
+  await importObj(j);
+ }catch(e){toast('فشل الاسترجاع: '+(e&&e.message||e))}
+}
+/* ---------- help ---------- */
+function rHelp(){
+ setHeader('كيف أستخدمه');
+ app.innerHTML='<div class="warn"><b>مهم:</b> كل البيانات والصور متخزنة <b>على التليفون ده وفي المتصفح ده فقط</b>. مفيش سيرفر ومفيش حساب ومفيش حاجة بتتبعت لأي حد. لو مسحت بيانات المتصفح (Clear browsing data / Clear site data) أو غيرت التليفون أو مسحت التطبيق، البيانات هتضيع. <b>خد نسخة احتياطية بانتظام</b> من تبويب «نسخة احتياطية».</div>'
+ +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>حذف حالة:</b> افتح الحالة وانزل لآخر الصفحة، واضغط «حذف الحالة». هيطلعلك تأكيد باسم المريض ويقولك إن الصور والدفعات وجدول علاج العصب هيتمسحوا معاها. الحذف نهائي ومفيش رجوع، فخد نسخة احتياطية الأول لو محتاجها.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> الأفضل «تصدير مشفّر» بكلمة سر (متنساهاش، مفيش استرجاع ليها). الملف فيه بيانات مرضى فما تبعتوش لحد ولا ترفعه على واتساب أو درايف من غير تشفير. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
+ +'<div class="card"><h2 style="margin-top:0">إضافته للشاشة الرئيسية</h2><ol><li><b>آيفون (Safari):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». افتحه دايماً من الأيقونة دي.</li><li><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol><div class="k">بعد أول فتح بالإنترنت بيشتغل بدون إنترنت.</div></div>'
+ +'<div class="card"><h2 style="margin-top:0">خصوصية</h2><div class="v">التطبيق مفيهوش أي تتبع أو إحصائيات. رابط الصفحة نفسه ما فيهوش أي بيانات مرضى. بيانات المرضى على جهازك إنت بس. حافظ على قفل التليفون.</div></div>';
+}
+/* ---------- boot ---------- */
+(function pwa(){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f766e"/><path d="M256 120c-40-34-110-20-120 40-8 50 14 90 24 140 8 40 22 90 44 90 24 0 20-70 52-70s28 70 52 70c22 0 36-50 44-90 10-50 32-90 24-140-10-60-80-74-120-40z" fill="#fff"/></svg>';
+ const du='data:image/svg+xml;base64,'+btoa(svg);$('#ic').href=du;
+ const cv=document.createElement('canvas');cv.width=cv.height=180;const im=new Image();im.onload=()=>{cv.getContext('2d').drawImage(im,0,0,180,180);try{$('#ati').href=cv.toDataURL('image/png')}catch(e){}};im.src=du;
+ const man={name:'متابعة الحالات',short_name:'الحالات',lang:'ar',dir:'rtl',display:'standalone',start_url:'./',scope:'./',background_color:'#f4f6f6',theme_color:'#0f766e',icons:[{src:du,sizes:'any',type:'image/svg+xml',purpose:'any'}]};
+ $('#mf').href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(man));
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+})();
+openDB().then(d=>{db=d;render()}).catch(e=>{app.innerHTML='<div class="warn">المتصفح ما سمحش بتخزين البيانات ('+esc(e&&e.message||e)+'). لو بتفتحه في وضع التصفح الخاص (Private) افتحه عادي.</div>'});
+</script>
+</body>
+</html>
