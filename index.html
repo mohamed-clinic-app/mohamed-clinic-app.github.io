@@ -278,14 +278,17 @@ async function rForm(){
 /* ---------- backup ---------- */
 function rData(){
  setHeader('نسخة احتياطية');
- app.innerHTML='<div class="warn">⚠️ بيانات الحالات متخزنة <b>في متصفح التليفون ده بس</b>. لو مسحت بيانات المتصفح أو غيرت التليفون هتضيع. خد نسخة احتياطية بشكل منتظم (مرة في الأسبوع مثلاً) واحفظها في مكان تاني (واتساب لنفسك، جوجل درايف، إلخ).</div>'
- +'<div class="card"><b>تصدير نسخة احتياطية</b><div class="k">ملف واحد فيه كل الحالات والصور.</div><div id="exinfo" class="k"></div><div class="btns"><button class="btn" id="ex">تصدير الآن</button><button class="btn s" id="sh" hidden>مشاركة الملف</button></div></div>'
- +'<div class="card"><b>استرجاع من نسخة احتياطية</b><div class="k">اختار ملف النسخة الاحتياطية. الحالات الموجودة بنفس الرقم هتتحدّث والباقي هيفضل زي ما هو.</div><div class="btns"><label class="btn s" style="margin:0;text-align:center;color:var(--t)">اختيار ملف<input id="im" type="file" accept=".json,application/json" hidden></label></div></div>';
+ app.innerHTML='<div class="warn">⚠️ بيانات الحالات متخزنة <b>في متصفح التليفون ده بس</b>. لو مسحت بيانات المتصفح أو غيرت التليفون هتضيع. خد نسخة احتياطية بشكل منتظم واحفظها في مكان آمن تحت سيطرتك (كمبيوتر شخصي أو فلاشة).</div>'
+ +'<div class="warn" style="background:#fdeaea;border-color:#f1b4ae;color:#8a1f14"><b>بيانات مرضى حساسة.</b> ملف النسخة الاحتياطية فيه أسماء وتليفونات وتشخيصات وصور أشعة المرضى. ما تبعتوش ولا ترفعه على واتساب أو جوجل درايف أو أي خدمة أو شخص <b>إلا لو متشفّر بكلمة سر</b>.</div>'
+ +'<div class="card"><b>تصدير مشفّر بكلمة سر (موصى به)</b><div class="k">الملف بيتقفل بكلمة سر من اختيارك، ومحدش يقدر يفتحه من غيرها. <b>لو نسيت كلمة السر مفيش أي طريقة لاسترجاعها.</b></div>'
+ +'<label>كلمة السر (8 حروف على الأقل)</label><input id="pw1" type="password" autocomplete="new-password" dir="ltr" style="text-align:right"><label>أعد كتابة كلمة السر</label><input id="pw2" type="password" autocomplete="new-password" dir="ltr" style="text-align:right">'
+ +'<div id="exinfo" class="k"></div><div class="btns"><button class="btn" id="exe">تصدير مشفّر</button></div></div>'
+ +'<div class="card"><b>تصدير بدون تشفير</b><div class="k" style="color:var(--r)">الملف مقروء لأي حد يفتحه. استخدمه فقط لو هتحفظه في مكان خاص بيك ومش هتبعته لحد.</div><div class="btns"><button class="btn s" id="ex">تصدير بدون تشفير</button></div></div>'
+ +'<div class="card"><b>استرجاع من نسخة احتياطية</b><div class="k">اختار ملف النسخة (مشفّر أو عادي). الحالات الموجودة بنفس الرقم هتتحدّث والباقي هيفضل زي ما هو.</div><div class="btns"><label class="btn s" style="margin:0;text-align:center;color:var(--t)">اختيار ملف<input id="im" type="file" accept=".json,application/json" hidden></label></div><div id="impass"></div></div>';
  const last=localStorage.getItem('lastExport');
  $('#exinfo').textContent=last?'آخر تصدير: '+fmtD(last):'ما اتعملش تصدير قبل كده.';
- $('#ex').onclick=()=>doExport(false);
- if(navigator.canShare)$('#sh').hidden=false;
- $('#sh').onclick=()=>doExport(true);
+ $('#ex').onclick=()=>{if(confirm('الملف ده هيكون مقروء وفيه بيانات مرضى حساسة. متأكد إنك عايز تصدير بدون تشفير؟'))doExport()};
+ $('#exe').onclick=()=>doExportEnc();
  $('#im').onchange=e=>doImport(e.target.files[0]);
 }
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -295,27 +298,61 @@ async function buildBackup(){
  for(let i=0;i<ps.length;i++){const p=ps[i];parts.push((i?',':'')+JSON.stringify({id:p.id,caseId:p.caseId,at:p.at,full:await b64(p.blob),thumb:await b64(p.thumb)}))}
  parts.push(']}');return{blob:new Blob(parts,{type:'application/json'}),nc:cs.length,np:ps.length};
 }
-async function doExport(share){
- try{toast('بيجهز النسخة…');const{blob,nc,np}=await buildBackup();const name='clinic-backup-'+todayStr()+'.json';
-  if(share){const f=new File([blob],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});localStorage.setItem('lastExport',todayStr());toast('تمت المشاركة');return}toast('المشاركة مش مدعومة هنا. استخدم التصدير');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-  localStorage.setItem('lastExport',todayStr());toast('اتصدّر: '+nc+' حالة و'+np+' صورة ('+(blob.size/1048576).toFixed(1)+' ميجا)');$('#exinfo').textContent='آخر تصدير: '+fmtD(todayStr());
- }catch(e){if(e&&e.name==='AbortError')return;toast('فشل التصدير: '+(e&&e.message||e))}
+/* ---- encryption: PBKDF2-SHA256 (600k) -> AES-256-GCM ---- */
+const KDF_ITER=600000;
+async function deriveKey(pw,salt,iter){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptBlob(blob,pw){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveKey(pw,salt,KDF_ITER);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());
+ const hdr='{"app":"clinic-cases-enc","version":1,"kdf":"PBKDF2-SHA256","iter":'+KDF_ITER+',"cipher":"AES-256-GCM","salt":"'+await b64(new Blob([salt]))+'","iv":"'+await b64(new Blob([iv]))+'","data":"';
+ return new Blob([hdr,await b64(new Blob([ct])),'"}'],{type:'application/json'});
+}
+async function decryptObj(j,pw){
+ const salt=await unb64(j.salt).arrayBuffer(),iv=await unb64(j.iv).arrayBuffer();
+ if(!(j.iter>=100000&&j.iter<=5000000))throw new Error('ملف تالف');
+ const key=await deriveKey(pw,new Uint8Array(salt),j.iter);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv)},key,await unb64(j.data).arrayBuffer());
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function doExport(){
+ try{toast('بيجهز النسخة…');const{blob,nc,np}=await buildBackup();saveFile(blob,'clinic-backup-PLAIN-'+todayStr()+'.json');
+  localStorage.setItem('lastExport',todayStr());toast('اتصدّر بدون تشفير: '+nc+' حالة و'+np+' صورة ('+(blob.size/1048576).toFixed(1)+' ميجا)');$('#exinfo').textContent='آخر تصدير: '+fmtD(todayStr());
+ }catch(e){toast('فشل التصدير: '+(e&&e.message||e))}
+}
+async function doExportEnc(){
+ const a=$('#pw1').value,b=$('#pw2').value;
+ if(a.length<8)return toast('كلمة السر لازم تكون 8 حروف على الأقل');
+ if(a!==b)return toast('كلمتين السر مش متطابقتين');
+ try{toast('بيشفّر… ثواني');await new Promise(r=>setTimeout(r,50));const{blob,nc,np}=await buildBackup();const enc=await encryptBlob(blob,a);
+  saveFile(enc,'clinic-backup-ENC-'+todayStr()+'.json');localStorage.setItem('lastExport',todayStr());
+  $('#pw1').value='';$('#pw2').value='';toast('اتصدّر مشفّر: '+nc+' حالة و'+np+' صورة. احفظ كلمة السر');$('#exinfo').textContent='آخر تصدير: '+fmtD(todayStr());
+ }catch(e){toast('فشل التصدير: '+(e&&e.message||e))}
+}
+async function importObj(j){
+ if(j.app!=='clinic-cases'||!Array.isArray(j.cases)||!Array.isArray(j.photos))throw new Error('الملف مش نسخة احتياطية من التطبيق ده');
+ if(!confirm('هيتم استرجاع '+j.cases.length+' حالة و'+j.photos.length+' صورة. الحالات الموجودة بنفس الرقم هتتحدّث. نكمل؟'))return false;
+ for(const c of j.cases)await put('cases',c);
+ for(const p of j.photos)await put('photos',{id:p.id,caseId:p.caseId,at:p.at,blob:unb64(p.full),thumb:unb64(p.thumb)});
+ toast('تم الاسترجاع: '+j.cases.length+' حالة');go('list');return true;
 }
 async function doImport(file){
  if(!file)return;
- try{const j=JSON.parse(await file.text());if(j.app!=='clinic-cases'||!Array.isArray(j.cases)||!Array.isArray(j.photos))throw new Error('الملف مش نسخة احتياطية من التطبيق ده');
-  if(!confirm('هيتم استرجاع '+j.cases.length+' حالة و'+j.photos.length+' صورة. الحالات الموجودة بنفس الرقم هتتحدّث. نكمل؟'))return;
-  for(const c of j.cases)await put('cases',c);
-  for(const p of j.photos)await put('photos',{id:p.id,caseId:p.caseId,at:p.at,blob:unb64(p.full),thumb:unb64(p.thumb)});
-  toast('تم الاسترجاع: '+j.cases.length+' حالة');go('list');
+ try{const j=JSON.parse(await file.text());
+  if(j&&j.app==='clinic-cases-enc'){
+   const box=$('#impass');box.innerHTML='<div class="warn" style="background:#e6f2f0;border-color:#b9d9d4;color:var(--gd)">الملف ده مشفّر. اكتب كلمة السر.</div><input id="ipw" type="password" autocomplete="current-password" dir="ltr" style="text-align:right"><div class="btns"><button class="btn" id="idec">فك التشفير واسترجاع</button></div><div id="ierr" class="k" style="color:var(--r)"></div>';
+   $('#idec').onclick=async()=>{const pw=$('#ipw').value;if(!pw)return;$('#ierr').textContent='';$('#idec').disabled=true;
+    try{toast('بيفك التشفير…');await new Promise(r=>setTimeout(r,50));let o;try{o=await decryptObj(j,pw)}catch(e){$('#ierr').textContent='كلمة السر غلط أو الملف تالف. ماتحصلش أي تغيير في بياناتك.';$('#idec').disabled=false;return}
+     const done=await importObj(o);if(!done)$('#idec').disabled=false;}catch(e){toast('فشل الاسترجاع: '+(e&&e.message||e));$('#idec').disabled=false}};
+   return;}
+  await importObj(j);
  }catch(e){toast('فشل الاسترجاع: '+(e&&e.message||e))}
 }
 /* ---------- help ---------- */
 function rHelp(){
  setHeader('كيف أستخدمه');
  app.innerHTML='<div class="warn"><b>مهم:</b> كل البيانات والصور متخزنة <b>على التليفون ده وفي المتصفح ده فقط</b>. مفيش سيرفر ومفيش حساب ومفيش حاجة بتتبعت لأي حد. لو مسحت بيانات المتصفح (Clear browsing data / Clear site data) أو غيرت التليفون أو مسحت التطبيق، البيانات هتضيع. <b>خد نسخة احتياطية بانتظام</b> من تبويب «نسخة احتياطية».</div>'
- +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> «تصدير» بيعمل ملف واحد تحفظه برّه التليفون. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
+ +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> الأفضل «تصدير مشفّر» بكلمة سر (متنساهاش، مفيش استرجاع ليها). الملف فيه بيانات مرضى فما تبعتوش لحد ولا ترفعه على واتساب أو درايف من غير تشفير. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
  +'<div class="card"><h2 style="margin-top:0">إضافته للشاشة الرئيسية</h2><ol><li><b>آيفون (Safari):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». افتحه دايماً من الأيقونة دي.</li><li><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol><div class="k">بعد أول فتح بالإنترنت بيشتغل بدون إنترنت.</div></div>'
  +'<div class="card"><h2 style="margin-top:0">خصوصية</h2><div class="v">التطبيق مفيهوش أي تتبع أو إحصائيات. رابط الصفحة نفسه ما فيهوش أي بيانات مرضى. بيانات المرضى على جهازك إنت بس. حافظ على قفل التليفون.</div></div>';
 }
