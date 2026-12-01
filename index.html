@@ -83,6 +83,7 @@ ol{padding-inline-start:20px;line-height:1.9}
 <button data-v="help">كيف أستخدمه</button>
 </nav>
 <div id="viewer"><div class="bar"><button id="vc">إغلاق</button><button id="vd" style="background:#c0392b;color:#fff">حذف الصورة</button></div><div class="st"><img id="vi" alt=""></div></div>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt" style="margin:0 0 6px;font-size:18px">حذف الحالة</h2><div id="dlgb" class="v" style="font-size:15px;line-height:1.9"></div><div class="btns"><button class="btn d" id="dlgok">حذف نهائي</button><button class="btn s" id="dlgno">إلغاء</button></div></dialog>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
@@ -112,6 +113,21 @@ const put=(st,v)=>tx(st,'readwrite',t=>t.objectStore(st).put(v));
 const del=(st,id)=>tx(st,'readwrite',t=>t.objectStore(st).delete(id));
 const photosOf=id=>new Promise((res,rej)=>{const r=db.transaction('photos').objectStore('photos').index('caseId').getAll(id);r.onsuccess=()=>res(r.result.sort((a,b)=>a.at-b.at));r.onerror=()=>rej(r.error)});
 async function delCase(id){const ps=await photosOf(id);await new Promise((res,rej)=>{const t=db.transaction(['cases','photos'],'readwrite');t.objectStore('cases').delete(id);ps.forEach(p=>t.objectStore('photos').delete(p.id));t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function askDel(name){
+ const d=$('#dlg');
+ if(!d||typeof d.showModal!=='function')return Promise.resolve(confirm('حذف حالة «'+name+'» نهائياً؟ هتتحذف معاها كل الصور والدفعات وجدول علاج العصب. مفيش رجوع.'));
+ $('#dlgb').innerHTML='هيتم حذف حالة «<b>'+esc(name)+'</b>» نهائياً من على الجهاز ده، ومعاها كل اللي متسجل عليها:'
+  +'<div style="margin-top:6px">• كل الصور والأشعة<br>• كل الدفعات المسجلة<br>• كل صفوف جدول علاج العصب<br>• كل الملاحظات</div>'
+  +'<div style="margin-top:8px;color:var(--r);font-weight:700">مفيش رجوع بعد الحذف.</div>'
+  +'<div style="margin-top:6px;color:var(--m);font-size:14px">لو محتاج البيانات دي، اعمل نسخة احتياطية الأول من تبويب «نسخة احتياطية».</div>';
+ return new Promise(res=>{
+  const done=v=>{$('#dlgok').onclick=null;$('#dlgno').onclick=null;d.oncancel=null;if(d.open)d.close();res(v)};
+  $('#dlgok').onclick=()=>done(true);
+  $('#dlgno').onclick=()=>done(false);
+  d.oncancel=e=>{e.preventDefault();done(false)};
+  d.showModal();$('#dlgno').focus();
+ });
+}
 /* ---------- images ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{res({i,u})};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
 function drawScaled(i,max,q){const w=i.naturalWidth,h=i.naturalHeight,s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',q))}
@@ -242,7 +258,12 @@ async function rDetail(){
  $('#addp').onchange=async e=>{await addPhotos(c.id,[...e.target.files]);await render()};
  app.querySelectorAll('#ph img').forEach(i=>i.onclick=()=>openViewer(i.dataset.p,ps));
  $('#addn').onclick=async()=>{const t=$('#nn').value.trim();if(!t)return toast('اكتب الملاحظة الأول');c.notes=c.notes||[];c.notes.push({d:todayStr(),t});c.updated=Date.now();await put('cases',c);toast('اتحفظت');await render()};
- $('#delc').onclick=async()=>{if(confirm('تحذف الحالة دي وكل صورها؟ مفيش رجوع.')&&confirm('متأكد؟ هيتحذف '+c.name)){await delCase(c.id);toast('اتحذفت');go('list')}};
+ $('#delc').onclick=async()=>{
+  if(!(await askDel(c.name)))return;
+  const np=(await photosOf(c.id)).length;
+  try{await delCase(c.id)}catch(e){toast('ما قدرناش نحذف الحالة، جرّب تاني');return}
+  endoEd=null;toast('اتحذفت حالة '+c.name+(np?' ومعاها '+np+' صورة':''));await go('list');
+ };
 }
 async function addPhotos(cid,files){
  let n=0,bad=0;for(const f of files){try{toast('بتجهز الصورة '+(n+1)+' من '+files.length+'…');const{full,thumb}=await compress(f);await put('photos',{id:uid(),caseId:cid,blob:full,thumb,at:Date.now()+n});n++}catch(e){bad++}}
@@ -352,7 +373,7 @@ async function doImport(file){
 function rHelp(){
  setHeader('كيف أستخدمه');
  app.innerHTML='<div class="warn"><b>مهم:</b> كل البيانات والصور متخزنة <b>على التليفون ده وفي المتصفح ده فقط</b>. مفيش سيرفر ومفيش حساب ومفيش حاجة بتتبعت لأي حد. لو مسحت بيانات المتصفح (Clear browsing data / Clear site data) أو غيرت التليفون أو مسحت التطبيق، البيانات هتضيع. <b>خد نسخة احتياطية بانتظام</b> من تبويب «نسخة احتياطية».</div>'
- +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> الأفضل «تصدير مشفّر» بكلمة سر (متنساهاش، مفيش استرجاع ليها). الملف فيه بيانات مرضى فما تبعتوش لحد ولا ترفعه على واتساب أو درايف من غير تشفير. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
+ +'<div class="card"><h2 style="margin-top:0">الاستخدام</h2><ol><li><b>حالة جديدة:</b> من تبويب «الحالات» اضغط «+ حالة جديدة» واكتب البيانات. الاسم هو الحقل الوحيد المطلوب.</li><li><b>الصور والأشعة:</b> افتح الحالة واضغط «+ إضافة صور». الصور بتتصغّر تلقائياً. اضغط على أي صورة تكبرها، ومنها تقدر تحذفها.</li><li><b>الملاحظات:</b> في صفحة الحالة اكتب ملاحظة جديدة بعد كل زيارة، وبتتسجل بتاريخ النهاردة.</li><li><b>المتابعات:</b> حط «تاريخ المتابعة الجاية». تبويب «المتابعات» بيرتبهم بالتاريخ ويظهر المتأخر الأول.</li><li><b>جدول العصب:</b> في صفحة الحالة اضغط «+ إضافة قناة» وسجّل رقم السن (FDI) والقناة والطول المضبوط والمبارد والـMAF. تقدر تضيف أكتر من صف لنفس السن أو القناة في زيارات مختلفة. اضغط على الصف للتعديل أو الحذف.</li><li><b>الحسابات:</b> في صفحة الحالة سجّل إجمالي السعر وكل دفعة بتاريخها، والمتبقي بيتحسب لوحده. تبويب «الحسابات» بيجمع المحصّل والمتبقي ومحصّل الشهر.</li><li><b>حذف حالة:</b> افتح الحالة وانزل لآخر الصفحة، واضغط «حذف الحالة». هيطلعلك تأكيد باسم المريض ويقولك إن الصور والدفعات وجدول علاج العصب هيتمسحوا معاها. الحذف نهائي ومفيش رجوع، فخد نسخة احتياطية الأول لو محتاجها.</li><li><b>البحث:</b> اكتب جزء من الاسم أو رقم التليفون.</li><li><b>النسخة الاحتياطية:</b> الأفضل «تصدير مشفّر» بكلمة سر (متنساهاش، مفيش استرجاع ليها). الملف فيه بيانات مرضى فما تبعتوش لحد ولا ترفعه على واتساب أو درايف من غير تشفير. «اختيار ملف» بيرجّع البيانات لو اتمسحت أو على تليفون جديد.</li></ol></div>'
  +'<div class="card"><h2 style="margin-top:0">إضافته للشاشة الرئيسية</h2><ol><li><b>آيفون (Safari):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». افتحه دايماً من الأيقونة دي.</li><li><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol><div class="k">بعد أول فتح بالإنترنت بيشتغل بدون إنترنت.</div></div>'
  +'<div class="card"><h2 style="margin-top:0">خصوصية</h2><div class="v">التطبيق مفيهوش أي تتبع أو إحصائيات. رابط الصفحة نفسه ما فيهوش أي بيانات مرضى. بيانات المرضى على جهازك إنت بس. حافظ على قفل التليفون.</div></div>';
 }
